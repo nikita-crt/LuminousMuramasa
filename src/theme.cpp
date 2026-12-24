@@ -23,26 +23,26 @@ UiColor lerp_c(UiColor a, UiColor b, float t) {
 }
 
 const UiTheme kTwilightLaceTheme{
-    ThemeId::NightRabbit, "Dead Ash",   "Obsidian steel & ice cyan", false,
-    {8, 11, 18, 255},                                               // deep clinical obsidian
-    {22, 34, 52, 255},                                              // cold steel-slate horizon
-    {238, 246, 255, 255},                                           // crisp fluorescent ice title
-    {4, 6, 12, 205},      {238, 246, 255, 255},                     // crisp ice-ivory text
-    {176, 206, 236, 255},                                           // muted steel blue
-    {112, 196, 255, 255},                                           // electric ice-cyan accent
-    {152, 168, 224, 255},                                           // cold periwinkle
-    {242, 194, 148, 255},                                           // subtle warning amber
-    {148, 226, 204, 255},                                           // sterile pale mint
-    {248, 122, 134, 255},                                           // alert coral
-    {24, 42, 68, 236},    {12, 18, 30, 242},                        // dark obsidian glass
-    {112, 196, 255, 112},                                           // ice-cyan hairline border
-    {4, 6, 12, 132},      {14, 22, 36, 238},    {34, 66, 102, 248}, // selected steel-cyan button
-    {132, 204, 255, 210}, {74, 136, 192, 178},  {26, 48, 76, 226},           {104, 176, 236, 128},
-    {168, 216, 255, 188}, {8, 12, 22, 238},     {10, 16, 28, 224},           {228, 242, 255, 255},
-    {156, 208, 252, 255}, {14, 22, 36, 234}, // logo card backing
-    {116, 194, 255, 205},                    // logo card ice-cyan border
-    {148, 208, 255, 230},                    // icy ribbon bow
-    {240, 248, 255, 255},                    // pearl center
+    ThemeId::NightRabbit, "Forged Crimson",    "Obsidian steel & tachi gold", false,
+    {13, 8, 10, 255},                                                // deep forged obsidian
+    {40, 16, 18, 255},                                               // tempered crimson-iron horizon
+    {255, 240, 228, 255},                                            // luminous warm-blade title
+    {10, 5, 6, 212},      {252, 240, 230, 255},                      // crisp ivory-steel text
+    {224, 198, 152, 255},                                            // tachi gold muted
+    {217, 56, 72, 255},                                              // Forged Crimson (#D93848)
+    {224, 180, 84, 255},                                             // Tachi Gold (#E0B454)
+    {242, 198, 114, 255},                                            // bright gilt warning
+    {168, 212, 182, 255},                                            // subtle jade visited dot
+    {246, 86, 92, 255},                                              // blood-scarlet alert
+    {52, 18, 22, 238},    {20, 10, 12, 244},                         // dark crimson-iron glass
+    {217, 56, 72, 132},                                              // crimson hairline border
+    {10, 5, 6, 136},      {22, 11, 13, 240},    {78, 22, 28, 248},   // selected crimson button
+    {236, 78, 92, 218},   {224, 180, 84, 184},  {48, 18, 20, 228},   {217, 56, 72, 130},
+    {238, 196, 108, 192}, {16, 8, 10, 240},     {20, 10, 12, 226},   {252, 234, 220, 255},
+    {236, 196, 120, 255}, {22, 11, 13, 236},                         // logo card backing
+    {217, 56, 72, 212},                                              // logo card crimson border
+    {224, 180, 84, 228},                                             // tachi gold ribbon
+    {255, 242, 226, 255},                                            // warm center
 };
 
 const UiTheme kSoraSummerTheme{
@@ -98,20 +98,20 @@ void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::ve
         const float t = static_cast<float>(y) / static_cast<float>(kScreenH);
         ui_fill(r, 0, y, kScreenW, 2, lerp_c(theme.bg_top, theme.bg_bottom, t));
     }
-    // Soft crimson atmospheric halo
-    ui_fill_circle(r, 404, 52, 64, {36, 98, 152, 28});
-    ui_fill_circle(r, 404, 52, 38, {82, 168, 232, 34});
-    ui_fill_circle(r, 404, 52, 16, {196, 234, 255, 80});
+    // Soft Forged Crimson atmospheric halo
+    ui_fill_circle(r, 404, 52, 64, {126, 28, 36, 30});
+    ui_fill_circle(r, 404, 52, 38, {217, 56, 72, 34});
+    ui_fill_circle(r, 404, 52, 16, {244, 206, 146, 80});
 
     if (!animate)
         return;
     for (const StarPoint &s : stars) {
         const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(time * s.speed + s.phase));
         const std::uint8_t a = static_cast<std::uint8_t>(pulse * 185.f);
-        ui_fill_circle(r, static_cast<int>(s.x), static_cast<int>(s.y), s.size, {178, 224, 255, a});
+        ui_fill_circle(r, static_cast<int>(s.x), static_cast<int>(s.y), s.size, {244, 184, 112, a});
         if (s.size >= 2 && pulse > 0.72f) {
             ui_draw_diamond(r, static_cast<int>(s.x), static_cast<int>(s.y), 3,
-                            {216, 240, 255, static_cast<std::uint8_t>(a / 2)});
+                            {252, 228, 186, static_cast<std::uint8_t>(a / 2)});
         }
     }
 }
@@ -133,7 +133,7 @@ const char *box_color_name(BoxColorId id) {
     case BoxColorId::IvoryLace:
         return "Ivory Lace";
     case BoxColorId::Midnight:
-        return "Dead Ash";
+        return "Forged Crimson";
     case BoxColorId::SakuraRose:
         return "Sakura Rose";
     case BoxColorId::Hydrangea:

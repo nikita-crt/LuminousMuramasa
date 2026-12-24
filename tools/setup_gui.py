@@ -294,15 +294,15 @@ def launch_gui() -> int:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
-    # Dead Ash (Full Metal Daemon Muramasa) palette
-    BG = "#080B12"
-    PANEL = "#101724"
-    HEADER = "#1C2E48"
-    HEADER_BTN = "#274166"
-    TEXT = "#EEF6FF"
-    MUTED = "#A6C2DF"
-    MINT = "#8FD8C2"
-    ACCENT = "#3878B8"
+    # Forged Crimson palette
+    BG = "#0D080A"
+    PANEL = "#1A1013"
+    HEADER = "#3B1418"
+    HEADER_BTN = "#561D23"
+    TEXT = "#FFF0E4"
+    MUTED = "#D8BE9A"
+    MINT = "#E0B454"
+    ACCENT = "#D93848"
 
     root = tk.Tk()
     root.title(f"Luminous Muramasa Setup v{APP_VERSION} — Full Metal Daemon Muramasa PSP & PC")
