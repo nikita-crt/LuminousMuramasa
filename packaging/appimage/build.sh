@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds LuminousDeadSetup-x86_64.AppImage — pure-Python Linux GUI installer &
-# converter for Dead Days (YU-RIS YPF v500) plus the bundled LuminousDead PC player
+# Builds LuminousMuramasaSetup-x86_64.AppImage — pure-Python Linux GUI installer &
+# converter for Full Metal Daemon Muramasa (Nitroplus NPK3) plus the bundled LuminousMuramasa PC player
 # and PSP EBOOT.PBP. Zero Mono, zero ffmpeg, zero copyrighted game assets!
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -12,12 +12,12 @@ trap 'rm -rf "$WORK"' EXIT
 
 APPDIR="$WORK/AppDir"
 PLAYER_DIR="$APPDIR/usr/bin/pc_bin"
-PLAYER_BIN="$PLAYER_DIR/LuminousDead"
+PLAYER_BIN="$PLAYER_DIR/LuminousMuramasa"
 PLAYER_LIBDIR="$APPDIR/usr/lib/player"
 SETUP_STAGE="$WORK/pyinstaller"
 mkdir -p "$PLAYER_DIR" "$PLAYER_LIBDIR" "$APPDIR/usr/lib" "$OUT_DIR"
 
-echo "==> 1/3 Compiling Linux LuminousDead player..."
+echo "==> 1/3 Compiling Linux LuminousMuramasa player..."
 CXX="${CXX:-g++}"
 read -r -a SDL_CFLAGS <<< "$(pkg-config --cflags sdl2 SDL2_ttf SDL2_image SDL2_mixer vorbisfile vorbis ogg)"
 read -r -a SDL_LIBS <<< "$(pkg-config --libs sdl2 SDL2_ttf SDL2_image SDL2_mixer vorbisfile vorbis ogg)"
@@ -74,23 +74,24 @@ while ((${#queue[@]} > 0)); do
   done < <(ldd "$cur" 2>/dev/null | awk '/=> \// {print $3}')
 done
 
-echo "==> 2/3 Bundling LuminousDeadSetup GUI (PyInstaller --onedir)..."
+echo "==> 2/3 Bundling LuminousMuramasaSetup GUI (PyInstaller --onedir)..."
 PY="${PYTHON:-python3}"
 "$PY" -m PyInstaller --noconfirm --onedir \
-  --name LuminousDeadSetup \
+  --name LuminousMuramasaSetup \
   --distpath "$SETUP_STAGE/dist" \
   --workpath "$SETUP_STAGE/build" \
   --specpath "$SETUP_STAGE" \
   --collect-data certifi \
-  --add-data "$ROOT/tools/ypf_extract.py:." \
-  --add-data "$ROOT/tools/ystb_compile.py:." \
-  --add-data "$ROOT/tools/build_dead_data.py:." \
+  --collect-all cryptography \
+  --add-data "$ROOT/tools/npk3_extract.py:." \
+  --add-data "$ROOT/tools/sq_compile.py:." \
+  --add-data "$ROOT/tools/build_muramasa_data.py:." \
   --add-data "$ROOT/tools/pack_pak.py:." \
   --add-data "$ROOT/assets/logo_120.png:." \
   "$ROOT/tools/setup_gui.py"
 
-mv "$SETUP_STAGE/dist/LuminousDeadSetup" "$APPDIR/usr/lib/setup"
-chmod +x "$APPDIR/usr/lib/setup/LuminousDeadSetup"
+mv "$SETUP_STAGE/dist/LuminousMuramasaSetup" "$APPDIR/usr/lib/setup"
+chmod +x "$APPDIR/usr/lib/setup/LuminousMuramasaSetup"
 
 if [[ -n "${EBOOT_PATH:-}" && -f "$EBOOT_PATH" ]]; then
   cp "$EBOOT_PATH" "$APPDIR/usr/bin/EBOOT.PBP"
@@ -107,10 +108,10 @@ case "${1:-}" in
   --play|--version|-v|--help|-h)
     [ "$1" = "--play" ] && shift
     export LD_LIBRARY_PATH="$HERE/usr/lib/player${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    exec "$HERE/usr/bin/pc_bin/LuminousDead" "$@"
+    exec "$HERE/usr/bin/pc_bin/LuminousMuramasa" "$@"
     ;;
   *)
-    export LUMINOUS_PROHIBITED_APP_DIR="$HERE/usr/bin"
+    export LUMINOUS_MURAMASA_APP_DIR="$HERE/usr/bin"
     if [ -z "${SSL_CERT_FILE:-}" ]; then
       for ca in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
         if [ -f "$ca" ]; then
@@ -119,18 +120,18 @@ case "${1:-}" in
         fi
       done
     fi
-    exec "$HERE/usr/lib/setup/LuminousDeadSetup" "$@"
+    exec "$HERE/usr/lib/setup/LuminousMuramasaSetup" "$@"
     ;;
 esac
 EOF
 chmod +x "$APPDIR/AppRun"
 
-cat > "$APPDIR/LuminousDeadSetup.desktop" <<'EOF'
+cat > "$APPDIR/LuminousMuramasaSetup.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Luminous Dead Setup
 Comment=Install Dead Days on PSP and PC (bring your own game data)
-Exec=LuminousDeadSetup
+Exec=LuminousMuramasaSetup
 Icon=luminousdead
 Categories=Game;
 Terminal=false
@@ -151,7 +152,7 @@ if [[ -z "$APPIMAGETOOL" ]]; then
   fi
 fi
 
-OUT_APPIMAGE="$OUT_DIR/LuminousDeadSetup-x86_64.AppImage"
+OUT_APPIMAGE="$OUT_DIR/LuminousMuramasaSetup-x86_64.AppImage"
 echo "==> 3/3 Packaging $OUT_APPIMAGE..."
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "$OUT_APPIMAGE"
 chmod +x "$OUT_APPIMAGE"
