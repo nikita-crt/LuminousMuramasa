@@ -23,12 +23,12 @@
 | Stat | Value |
 | --- | --- |
 | **Source Engine** | Nitroplus `NPK3` (AES-256-CBC + Zstandard) &amp; Squirrel 3.x `RIQS` bytecode |
-| **Scenes Compiled** | **879 / 883** (`.nut` + `lang/en/*.nut` → `LRVN v1`) |
-| **Dialogue Lines** | **38,427** English lines |
-| **Voices Matched** | **31,337** `.ogg` lines (from **35,531** in `voice.npk` → `voice.pak`) |
-| **Backgrounds / CGs** | **479** BGs + **911** CGs (resized to `480×272`) |
+| **Scenes Compiled** | **883 / 883** (`0` errors — `.nut` + `lang/en/*.nut` → `LRVN v1`) |
+| **Dialogue Lines** | **39,028** English lines |
+| **Voices Matched** | **31,768** `.ogg` lines (from **35,531** in `voice.npk` → `voice.pak`) |
+| **Backgrounds / CGs** | **479** BGs (`1,300` cues) + **911** CGs (`2,008` cues), resized to `480×272` |
 | **Standing Sprites** | **523** base assets |
-| **BGM / SE** | **56** BGM tracks (`1,393` cues via `@mbgmXX`) + **704** SEs |
+| **BGM / SE** | **56** BGM tracks (`1,429` cues via `@mbgmXX`) + **704** SEs |
 | **Choices** | **166** choice prompts |
 | **Defaults** | `x2` UI font · `VeraSerif` · `PC Original` text box · crisp vector button icons |
 | **PSP Safety** | `scePowerRegisterCallback` + `PakArchive::reopen()` sleep/resume crash protection |
