@@ -1,80 +1,76 @@
-<p align="center">
-  <img src="docs/assets/luminous-muramasa.png" width="120" alt="Luminous Muramasa logo" />
-</p>
+<div align="center">
 
-<h1 align="center">Luminous Muramasa</h1>
+<img src="docs/assets/luminous-muramasa.png" alt="Luminous Muramasa logo" width="160">
 
-<p align="center">
-  <b>PSP, PPSSPP, Linux &amp; Windows port of <i>Full Metal Daemon Muramasa</i> (Nitroplus)</b><br/>
-  Pure-Python NPK3 + Squirrel RIQS converter · Built on the <b>Luminous Series</b> C++17 / SDL2 engine
-</p>
+# Luminous Muramasa
+
+Bring your legal PC copy of **Full Metal Daemon Muramasa** (Nitroplus `NPK3`) to **PSP**, **PPSSPP**, **Windows**, and **Linux**.
+
+![Platform](https://img.shields.io/badge/platform-PSP%20%7C%20PPSSPP%20%7C%20Windows%20%7C%20Linux-informational)
+![Engine](https://img.shields.io/badge/engine-C%2B%2B17%20%2F%20SDL2-00599C)
+![Version](https://img.shields.io/badge/version-v0.1.1-blue)
+![Assets](https://img.shields.io/badge/game%20files-not%20included-green)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+</div>
 
 > [!CAUTION]
-> **NO game assets, scripts, audio, images, or copyrighted content are included in this repository or its releases.**
-> You must supply your own legally obtained PC copy of *Full Metal Daemon Muramasa* (JAST USA). This project is an unofficial open-source engine & converter (MIT License) intended for personal archival and preservation.
-
-> [!NOTE]
-> *Full Metal Daemon Muramasa* contains mature themes (18+). Intended for adult players who own the original game.
-
----
-
-## What's Inside
-
-| Stat | Value |
-| --- | --- |
-| **Source Engine** | Nitroplus `NPK3` (AES-256-CBC + Zstandard) &amp; Squirrel 3.x `RIQS` bytecode |
-| **Scenes Compiled** | **883 / 883** (`0` errors — `.nut` + `lang/en/*.nut` → `LRVN v1`) |
-| **Dialogue Lines** | **39,028** English lines |
-| **Voices Matched** | **31,768** `.ogg` lines (from **35,531** in `voice.npk` → `voice.pak`) |
-| **Backgrounds / CGs** | **479** BGs (`1,300` cues) + **911** CGs (`2,008` cues), resized to `480×272` |
-| **Standing Sprites** | **523** base assets |
-| **BGM / SE** | **56** BGM tracks (`1,429` cues via `@mbgmXX`) + **704** SEs |
-| **Choices** | **166** choice prompts |
-| **Defaults** | `x2` UI font · `VeraSerif` · `PC Original` text box · crisp vector button icons |
-| **PSP Safety** | `scePowerRegisterCallback` + `PakArchive::reopen()` sleep/resume crash protection |
+> **18+ / NSFW & Extreme Content Warning**
+>
+> *Full Metal Daemon Muramasa* is an adult visual novel (**18+ / NSFW**) containing sexually explicit scenes, **graphic violence, war themes, and dark psychological content**.
+>
+> This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy (JAST USA) to build and run it.
 
 ---
 
-## XMB Preview
+## Features & Specs
 
-<p align="center">
-  <img src="assets/PIC1.PNG" width="480" alt="Luminous Muramasa XMB PIC1" />
-</p>
+- **883 / 883 story scenes** (`0` errors) compiled from `script.npk` (`.nut` + `lang/en/*.nut` Squirrel 3.x `RIQS` table, `//` JP comments stripped) → `scripts/*.lrvn` (`39,028` English lines)
+- **479 backgrounds (`1,300` cues) & 911 CGs (`2,008` cues)** (`480×272`) + **523 sprite base assets** from `cg.npk`
+- **56 BGM (`1,429` cues via `@mbgmXX`) & 704 SFX** from `sound.npk` + **31,768 voice lines** matched from `voice.npk` (35,531 `.ogg` total) into `voice.pak` (`LRPK v1`)
+- **166 choice prompts** parsed directly from bytecode
+- **Theme:** *Forged Crimson / Tachi Gold* · **Muramasa Soundtrack Player** · **PC Original** obsidian-crimson text box
+- **Defaults:** `x2` menu scale, *Vera Serif* typography, clean HUD (status pill & quick bar off), crisp vector button icons
+- **36 save slots**, exact choice/flag save/load, backlog w/ voice replay, auto/skip/rollback, real-scene flowchart (`ma00_000` → `md04_001`) & Digital Museum
+- **PSP sleep/resume protection:** `scePowerRegisterCallback` + `PakArchive::reopen()`
+- **Converter:** 100% pure Python (`cryptography` + `zstd`, zero Mono, zero `ffmpeg`)
+- **Right-aligned XMB art:** `PIC1.PNG` (`480×272`) keeps the left side clear so the PSP XMB game icon never covers the title or logo.
 
----
+## Quick Setup
 
-## Quick Setup (Zero Mono · Zero ffmpeg)
+Download the latest release from **[GitHub Releases](https://github.com/nikita-crt/LuminousMuramasa/releases/latest)**:
 
-1. Download **`LuminousMuramasaSetup`** from the [Releases](https://github.com/nikita-crt/LuminousMuramasa/releases) page (or run from source).
-2. Point it to your PC folder containing `script.npk`, `cg.npk`, `sound.npk`, and `voice.npk`.
-3. Select your PSP drive (auto-routes to `PSP/GAME/LuminousMuramasa/`) or any local folder.
-4. Click **Convert &amp; Install**.
+- **Windows:** extract `LuminousMuramasa-Windows-and-PSP.zip` and run **`LuminousMuramasaSetup.exe`** (includes PC player + `EBOOT.PBP`).
+- **Linux:** download **`LuminousMuramasaSetup-x86_64.AppImage`**, run `chmod +x LuminousMuramasaSetup-x86_64.AppImage`, and launch it (bundles **`EBOOT.PBP`** inside!).
+- **Update existing PSP install in one click:** use **[Luminous Hub](https://github.com/nikita-crt/LuminousHub/releases/latest)**.
 
-### CLI Usage
+### CLI Conversion
 
 ```bash
-pip install pillow cryptography
-python3 tools/build_muramasa_data.py \
-  --game-dir "/path/to/Full Metal Daemon Muramasa" \
-  --work "/path/to/work_dir"
+pip install pillow cryptography zstandard
+python3 tools/build_muramasa_data.py --game-dir "/path/to/Full Metal Daemon Muramasa" --work "/path/to/work_dir"
 ```
 
 ---
 
-## Controls (PSP / PPSSPP)
+## Luminous Series
 
-- **Cross (`X`) / Right**: Advance dialogue
-- **Left / L**: Rewind / previous scene
-- **R**: Skip forward / next scene
-- **Square**: Backlog
-- **Triangle**: Quick menu / save &amp; load
-- **Start / Select**: System menu &amp; display settings
+| Project | Target | Themes | Latest |
+| --- | --- | --- | --- |
+| **[Luminous Rabbit](https://github.com/nikita-crt/LuminousRabbit)** | *Yosuga no Sora* (KiriKiri 2) | Sora Summer / Twilight Haruka | `v1.9.16` |
+| **[Luminous Rabbits](https://github.com/nikita-crt/LuminousRabbits)** | *Haruka na Sora* (Entis GLS) | Sora Summer / Twilight Haruka | `v0.1.10` |
+| **[Luminous Song](https://github.com/nikita-crt/LuminousSong)** | *Saya no Uta* (Nitroplus NPA) | Crimson Song / Saya Mist | `v0.1.9` |
+| **[Luminous Milk](https://github.com/nikita-crt/LuminousMilk)** | *Milk inside a bag of milk* (Ren'Py) | Milk Void / Milk Static | `v0.1.8` |
+| **[Luminous Prohibited](https://github.com/nikita-crt/LuminousProhibited)** | *euphoria* (YU-RIS v474) | Prohibited Slate / Clinical White | `v0.1.6` |
+| **[Luminous Black](https://github.com/nikita-crt/LuminousBlack)** | *Bible Black* (ActiveSoft A98) | Obsidian Gold / Crimson Ritual | `v0.1.6` |
+| **[Luminous Agape](https://github.com/nikita-crt/LuminousAgape)** | *Maggot Baits* (YU-RIS v481) | Agape Amber | `v0.1.2` |
+| **[Luminous Dead](https://github.com/nikita-crt/LuminousDead)** | *Dead Days* (YU-RIS v500) | Dead Ash | `v0.1.2` |
+| **[You Me and Luminous](https://github.com/nikita-crt/YouMeAndLuminous)** | *You and Me and Her* (Nitroplus NPK3) | Miyuki Rose / Aoi Sky | `v0.1.1` |
+| **[Luminous Muramasa](https://github.com/nikita-crt/LuminousMuramasa)** | *Full Metal Daemon Muramasa* (Nitroplus NPK3) | Forged Crimson / Tachi Gold | `v0.1.1` |
+| **[Luminous Hub](https://github.com/nikita-crt/LuminousHub)** | All-in-one PSP `EBOOT.PBP` Updater | Detects PSP, update status & self-update | `v0.1.6` |
 
 ---
 
-## Part of the Luminous Series
+## License & Credits
 
-Manage &amp; update every Luminous port from one app with **[LuminousHub](https://github.com/nikita-crt/LuminousHub)**.
-
-- License: **MIT**
-- Architecture notes: [ARCHITECTURE.md](ARCHITECTURE.md)
+MIT License (`LICENSE`). *Full Metal Daemon Muramasa* is © Nitroplus / JAST USA. MIT-licensed fan engine/preservation project.
