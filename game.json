@@ -1,0 +1,13 @@
+{
+  "slug": "LuminousMuramasa",
+  "title": "Luminous Muramasa",
+  "desktop_name": "Luminous Muramasa Setup",
+  "desktop_comment": "Install Full Metal Daemon Muramasa on PSP and PC (bring your own game data)",
+  "game_name": "Full Metal Daemon Muramasa",
+  "engine": "Nitroplus NPK3",
+  "accent": "#D93848",
+  "min_scripts": 883,
+  "has_voices": true,
+  "has_videos": true,
+  "video_source": "dx.npk"
+}
