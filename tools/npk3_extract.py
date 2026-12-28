@@ -18,6 +18,11 @@ from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 try:
+    from compression import zstd as _stdlib_zstd  # Python 3.14+
+except Exception:
+    _stdlib_zstd = None
+
+try:
     import zstandard as _zstd  # type: ignore[import-not-found]
 except Exception:
     _zstd = None
@@ -109,10 +114,12 @@ class NpkArchive:
         unpadder = padding.PKCS7(128).unpadder()
         return unpadder.update(padded) + unpadder.finalize()
 
-    def _decompress(self, data: bytes) -> bytes:
+    def _decompress(self, data: bytes, expected_size: int = 0) -> bytes:
         if self.version == 3:
+            if _stdlib_zstd is not None:
+                return _stdlib_zstd.decompress(data)
             if self._zstd_dctx is not None:
-                return self._zstd_dctx.decompress(data)
+                return self._zstd_dctx.decompress(data, max_output_size=max(expected_size, 1024 * 1024))
             res = subprocess.run(["zstd", "-d", "-q", "-c"], input=data, capture_output=True, check=True)
             return res.stdout
         return zlib.decompress(data, -zlib.MAX_WBITS)
@@ -130,7 +137,7 @@ class NpkArchive:
             enc = self._fp.read(seg.aligned_size)
             chunk = self._decrypt(enc)
             if seg.is_compressed:
-                chunk = self._decompress(chunk)
+                chunk = self._decompress(chunk, seg.decompressed_size)
             out.extend(chunk)
         return bytes(out)
 
