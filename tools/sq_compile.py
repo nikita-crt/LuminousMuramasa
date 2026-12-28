@@ -123,6 +123,8 @@ _SPEAKER_MAP = {
     "景明": "Kageaki",
     "村正": "Muramasa",
     "三世村正": "Muramasa",
+    "二世村正": "Nisei Muramasa",
+    "始祖村正": "First Muramasa",
     "綾弥一条": "Ichijou",
     "一条": "Ichijou",
     "大鳥香奈枝": "Kanae",
@@ -132,11 +134,100 @@ _SPEAKER_MAP = {
     "足利茶々丸": "Chachamaru",
     "茶々丸": "Chachamaru",
     "雪車町一蔵": "Sorimachi",
+    "雪車町": "Sorimachi",
     "一蔵": "Sorimachi",
-    "二世村正": "Nisei Muramasa",
+    "さよ": "Sayo",
+    "童心": "Doushin",
+    "雄飛": "Yuuhi",
+    "獅子吼": "Shishiku",
+    "雷蝶": "Raichou",
+    "署長": "Chief",
+    "キャノン": "Cannon",
+    "忠保": "Tadayasu",
+    "ウォルフ": "Wolf",
+    "舞殿宮": "Maidonomiya",
+    "鈴川": "Suzukawa",
+    "統": "Osamu",
+    "首領": "Boss",
+    "首領弟": "Younger Boss",
+    "小夏": "Konatsu",
+    "長坂": "Nagasaka",
+    "護氏": "Moriuji",
+    "弥源太": "Yagenta",
+    "正宗": "Masamune",
+    "桜子": "Sakurako",
+    "ガーゲット": "Garget",
+    "常闇斎": "Tokoyamisai",
+    "邦氏": "Kuniuji",
+    "ウィロー": "Willow",
+    "小太郎": "Kotarou",
+    "皇路": "Kouji",
+    "浦夢": "Uramu",
+    "操": "Misao",
+    "本家": "Main House",
+    "黒瀬": "Kurose",
+    "ふき": "Fuki",
+    "花枝": "Hanae",
+    "真改": "Shinkai",
+    "校長": "Principal",
+    "南朝帝": "Emperor",
+    "青江": "Aoe",
     "？？？": "???",
     "???": "???",
 }
+
+_ETC_ROLE_MAP = {
+    "知事": "Governor",
+    "部隊長": "Captain",
+    "補佐": "Aide",
+    "村長": "Elder",
+    "老人": "Old Man",
+    "看守": "Guard",
+    "研究員": "Researcher",
+    "部長": "Director",
+    "スタッフ": "Staff",
+    "住民": "Resident",
+    "山賊": "Bandit",
+    "鎧士": "Musha",
+    "社長": "President",
+    "大鳥兵士": "Ootori Soldier",
+    "大鳥将校": "Ootori Officer",
+    "大鳥竜騎": "Ootori Dragoon",
+    "ＧＨＱ兵士": "GHQ Soldier",
+    "Ｇ中尉": "Lt. G",
+    "駐屯隊": "Garrison",
+    "國境兵": "Border Guard",
+    "落人": "Outcast",
+    "同僚女": "Coworker",
+    "人質子供": "Child",
+    "骨董商": "Antiques",
+    "金探兵": "Prospector",
+    "雷蝶部下": "Raichou's Man",
+}
+
+_JP_CHAR_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]")
+
+
+def _translate_speaker(raw_sp: str) -> str:
+    sp = raw_sp.strip()
+    if not sp:
+        return ""
+    if sp in _SPEAKER_MAP:
+        return _SPEAKER_MAP[sp]
+    if sp.startswith(("ｅｔｃ／", "etc/")):
+        role = sp.split("／", 1)[-1].split("/", 1)[-1]
+        # Preserve trailing full-width/ASCII suffix letters like Ａ/Ｂ/Ｃ.
+        suffix = ""
+        if role and role[-1] in "ＡＢＣＤＥＦＧＨＩＪＫＬＭＮ":
+            suffix = " " + chr(ord(role[-1]) - 0xFEE0)
+            role = role[:-1]
+        if role in _ETC_ROLE_MAP:
+            return _ETC_ROLE_MAP[role] + suffix
+        return "Voice"
+    # Avoid rendering unmapped JP glyphs as tofu boxes on PSP.
+    if _JP_CHAR_RE.search(sp):
+        return ""
+    return sp
 
 _JP_SPEAKER_RE = re.compile(r"^\s*//【([^】]+)】\s*", re.MULTILINE)
 _VOICE_TAG_RE = re.compile(r"<voice\b[^>]*\bsrc=['\"]?([^'\">\s]+)['\"]?[^>]*>", re.IGNORECASE)
@@ -263,7 +354,7 @@ def clean_text(raw: str) -> tuple[str, str, str]:
     m = _JP_SPEAKER_RE.search(raw)
     if m:
         raw_sp = m.group(1).strip()
-        speaker = _SPEAKER_MAP.get(raw_sp, raw_sp)
+        speaker = _translate_speaker(raw_sp)
         raw = raw[: m.start()] + raw[m.end() :]
     vm = _VOICE_TAG_RE.search(raw)
     if vm:
@@ -520,7 +611,7 @@ def compile_scene(
                 for a in args:
                     if isinstance(a, str) and a.startswith("nw"):
                         jp = a[2:].strip()
-                        current_speaker = _SPEAKER_MAP.get(jp, jp)
+                        current_speaker = _translate_speaker(jp)
                         break
             elif cname in ("Print", "TypeBegin", "AddText"):
                 line_id = args[0] if args and isinstance(args[0], int) else None
