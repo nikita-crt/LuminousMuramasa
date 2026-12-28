@@ -131,15 +131,15 @@ chmod +x "$APPDIR/AppRun"
 cat > "$APPDIR/LuminousMuramasaSetup.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Luminous Dead Setup
-Comment=Install Dead Days on PSP and PC (bring your own game data)
+Name=Luminous Muramasa Setup
+Comment=Install Full Metal Daemon Muramasa on PSP and PC (bring your own game data)
 Exec=LuminousMuramasaSetup
-Icon=luminousdead
+Icon=luminousmuramasa
 Categories=Game;
 Terminal=false
 EOF
 
-cp "$ROOT/assets/logo_120.png" "$APPDIR/luminousdead.png"
+cp "$ROOT/assets/logo_120.png" "$APPDIR/luminousmuramasa.png"
 cp "$ROOT/assets/logo_120.png" "$APPDIR/.DirIcon"
 
 APPIMAGETOOL="${APPIMAGETOOL:-}"
