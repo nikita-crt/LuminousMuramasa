@@ -1,3 +1,11 @@
+## v0.1.17
+
+- Replaced the inherited `Clinical White` light theme with **`Ivory Washi`** (*Lacquer, gold & paper*).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.16
 
 - Fixed the 1-frame Auto Mode text flicker when advancing to the next line.
