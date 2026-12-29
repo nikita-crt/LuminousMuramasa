@@ -1,3 +1,11 @@
+## v0.1.21
+
+- Added `kMaxSeOggBytes` (`320 KB`) guard before `Mix_LoadWAV()` in `play_se()` / `play_env_se()` to skip **39 oversized ambient SE clips** (`320 KB – 2.6 MB` in `sound.npk`) that caused multi-second stalls and OOM risk on PSP.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.20
 
 - Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).
