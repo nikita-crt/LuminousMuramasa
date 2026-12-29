@@ -403,9 +403,23 @@ constexpr bool kCubeClues[36] = {
     true,  false, false, false, true,  true,
 };
 bool cube_is_solved(const int grid[36]) {
-    for (int i = 0; i < 36; ++i)
-        if (grid[i] != kCubeSolution[i])
-            return false;
+    // Accept ANY valid 6x6 Latin square (every row & column contains 1..6 exactly once).
+    for (int r = 0; r < 6; ++r) {
+        unsigned rmask = 0;
+        unsigned cmask = 0;
+        for (int c = 0; c < 6; ++c) {
+            const int rv = grid[r * 6 + c];
+            const int cv = grid[c * 6 + r];
+            if (rv < 1 || rv > 6 || cv < 1 || cv > 6)
+                return false;
+            const unsigned rb = 1u << (rv - 1);
+            const unsigned cb = 1u << (cv - 1);
+            if ((rmask & rb) || (cmask & cb))
+                return false;
+            rmask |= rb;
+            cmask |= cb;
+        }
+    }
     return true;
 }
 } // namespace

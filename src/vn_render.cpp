@@ -166,13 +166,34 @@ void VnEngine::render_cube(float elapsed) const {
     const int by = 11;
     ui_draw_double_card(renderer_, bx, by, bw, bh, 12, {20, 14, 18, 248}, crimson, {234, 192, 92, 110}, {0, 0, 0, 150});
     st.draw_center(bx + bw / 2, by + 9, "MAGIC CUBE  (6x6)", gold, 11, FontKind::Title);
-    st.draw_center(bx + bw / 2, by + 23, "Fill each row & column with 1-6", {198, 182, 188, 255}, 8, FontKind::Body);
+    int filled = 0;
+    for (int i = 0; i < 36; ++i) {
+        if (cube_grid_[i] >= 1 && cube_grid_[i] <= 6)
+            ++filled;
+    }
+    char sub_buf[48];
+    std::snprintf(sub_buf, sizeof sub_buf, "Rows & cols 1-6  (%d/36)", filled);
+    st.draw_center(bx + bw / 2, by + 23, sub_buf, {198, 182, 188, 255}, 8, FontKind::Body);
 
     constexpr int kCell = 27;
     constexpr int kGap = 3;
     const int grid_w = 6 * kCell + 5 * kGap;
     const int gx = bx + (bw - grid_w) / 2;
     const int gy = by + 37;
+    auto has_conflict = [&](int idx) -> bool {
+        const int val = cube_grid_[idx];
+        if (val < 1 || val > 6)
+            return false;
+        const int r = idx / 6;
+        const int c = idx % 6;
+        for (int k = 0; k < 6; ++k) {
+            if (k != c && cube_grid_[r * 6 + k] == val)
+                return true;
+            if (k != r && cube_grid_[k * 6 + c] == val)
+                return true;
+        }
+        return false;
+    };
     for (int i = 0; i < 36; ++i) {
         const int col = i % 6;
         const int row = i / 6;
@@ -180,14 +201,22 @@ void VnEngine::render_cube(float elapsed) const {
         const int cy = gy + row * (kCell + kGap);
         const bool sel = (i == cube_sel_);
         const bool locked = cube_locked_[i];
-        const Rgba bg = sel ? crimson : (locked ? Rgba{46, 32, 26, 255} : Rgba{32, 24, 30, 245});
-        const Rgba border = sel ? Rgba{255, 244, 224, 255} : (locked ? gold : Rgba{110, 74, 82, 200});
+        const bool conflict = has_conflict(i);
+        const Rgba bg = sel ? crimson
+                            : (conflict ? Rgba{112, 22, 32, 250}
+                                        : (locked ? Rgba{46, 32, 26, 255} : Rgba{32, 24, 30, 245}));
+        const Rgba border = sel ? Rgba{255, 244, 224, 255}
+                                : (conflict ? Rgba{255, 92, 96, 255}
+                                            : (locked ? gold : Rgba{110, 74, 82, 200}));
         ui_fill_round_rect(renderer_, cx, cy, kCell, kCell, 5, bg);
         ui_stroke_round_rect(renderer_, cx, cy, kCell, kCell, 5, border);
         if (cube_grid_[i] > 0) {
-            char num[4];
+            char num[12];
             std::snprintf(num, sizeof num, "%d", cube_grid_[i]);
-            st.draw_center(cx + kCell / 2, cy + 6, num, locked ? gold : Rgba{252, 248, 250, 255}, 12, FontKind::Title);
+            st.draw_center(cx + kCell / 2, cy + 6, num,
+                           conflict ? Rgba{255, 196, 196, 255}
+                                    : (locked ? gold : Rgba{252, 248, 250, 255}),
+                           12, FontKind::Title);
         }
     }
 
@@ -351,41 +380,66 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     }
 
     if (prefs.style == BoxStyleId::Original) {
-        // Full Metal Daemon Muramasa (Nitroplus) PC style: obsidian-crimson translucent box with forged-gold hairline.
-        bw = 468;
-        bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 90 : 74);
-        const int bx = (kScreenW - bw) / 2;
-        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
+        // Full Metal Daemon Muramasa (Nitroplus Mware) PC style:
+        // - Narration (no speaker): centered vertical rounded translucent dark card, frameless.
+        // - Dialogue (with speaker): rounded translucent dark card anchored low with subtle speaker tab.
+        // - Advance cursor: glowing golden-white flame/teardrop pulsing at bottom-right.
         const std::uint8_t bg_a =
-            static_cast<std::uint8_t>(std::max(100, std::min(238, prefs.opacity_pct * 212 / 100)));
-        ui_fill(r, bx, by, bw, bh, {18, 9, 11, bg_a});
-        ui_stroke_round_rect(r, bx, by, bw, bh, 2, {217, 56, 72, 220});
-        ui_fill(r, bx, by, bw, 2, {224, 180, 84, 225});
+            static_cast<std::uint8_t>(std::max(110, std::min(228, prefs.opacity_pct * 196 / 100)));
+        const Rgba pc_fill{248, 244, 238, 255};
+        const Rgba pc_out{12, 8, 6, 215};
 
-        const Rgba pc_fill{252, 240, 230, 255};
-        const Rgba pc_out{12, 5, 6, 255};
-        if (!speaker.empty()) {
-            const int sp_sz = std::max(11, font_sz);
-            const int sw = std::max(74, st.measure_width(speaker, sp_sz, FontKind::Title) + 20);
-            ui_fill(r, bx, by - 19, sw, 18,
-                    {28, 13, 15, static_cast<std::uint8_t>(std::min(242, bg_a + 14))});
-            ui_stroke_round_rect(r, bx, by - 19, sw, 18, 0, {217, 56, 72, 220});
-            ui_fill(r, bx, by - 19, 3, 18, {224, 180, 84, 250});
-            st.draw_outlined(bx + 11, by - 16, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
+        auto draw_flame_cursor = [&](int fx, int fy) {
+            const float pulse = 0.72f + 0.28f * (0.5f + 0.5f * std::sin(elapsed * 6.0f));
+            const int dy = static_cast<int>(std::sin(elapsed * 4.5f) * 1.0f);
+            // Soft warm halo
+            ui_fill_circle(r, fx, fy + dy, 6, {255, 196, 72, static_cast<std::uint8_t>(52 * pulse)});
+            // Golden flame teardrop body
+            ui_fill_circle(r, fx, fy + 1 + dy, 3, {255, 206, 92, static_cast<std::uint8_t>(240 * pulse)});
+            ui_fill(r, fx - 1, fy - 4 + dy, 2, 4, {255, 218, 120, static_cast<std::uint8_t>(220 * pulse)});
+            ui_fill(r, fx, fy - 5 + dy, 1, 2, {255, 240, 190, static_cast<std::uint8_t>(200 * pulse)});
+            // Hot white core
+            ui_fill_circle(r, fx, fy + 1 + dy, 2, {255, 252, 236, static_cast<std::uint8_t>(245 * pulse)});
+        };
+
+        const bool nvl_mode = speaker.empty() && !is_end_msg;
+        int bx = 0, by = 0, pad_x = 14, pad_y = 11, cur_max_lines = max_lines;
+        if (nvl_mode) {
+            // Centered vertical rounded card matching muramasa_en.exe narration (1024x576 -> 480x272)
+            bw = 186;
+            bh = 166;
+            bx = (kScreenW - bw) / 2;
+            by = (kScreenH - bh) / 2 + 12;
+            pad_x = 12;
+            pad_y = 12;
+            cur_max_lines = 9;
+            ui_fill_round_rect(r, bx, by, bw, bh, 7, {12, 9, 8, bg_a});
+        } else {
+            bw = 456;
+            bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 90 : 74);
+            bx = (kScreenW - bw) / 2;
+            by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 6);
+            ui_fill_round_rect(r, bx, by, bw, bh, 6, {14, 10, 9, bg_a});
+            if (!speaker.empty()) {
+                const int sp_sz = std::max(11, font_sz);
+                const int sw = std::max(68, st.measure_width(speaker, sp_sz, FontKind::Title) + 18);
+                ui_fill_round_rect(r, bx + 4, by - 19, sw, 17, 4,
+                                   {18, 12, 11, static_cast<std::uint8_t>(std::min(238, bg_a + 12))});
+                st.draw_outlined(bx + 13, by - 16, speaker, {246, 224, 166, 255}, pc_out, sp_sz,
+                                 FontKind::Title);
+            }
         }
 
-        const int pad_x = 14;
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 9 : 11;
         if (is_end_msg) {
             st.draw_outlined(bx + pad_x, by + pad_y + 2, "End of converted scenario.", pc_fill, pc_out,
                              font_sz, body_kind);
             st.draw_outlined(bx + pad_x, by + pad_y + line_h + 4,
-                             "Press Confirm for next scene, or Back for menu.", {198, 226, 248, 255}, pc_out,
+                             "Press Confirm for next scene, or Back for menu.", {226, 206, 168, 255}, pc_out,
                              std::max(10, font_sz - 1), body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x * 2 - 14, font_sz, body_kind);
+            const auto lines = st.wrap_px(text, bw - pad_x * 2 - (nvl_mode ? 0 : 12), font_sz, body_kind);
             std::size_t budget = visible_chars;
-            for (int i = 0; i < static_cast<int>(lines.size()) && i < max_lines; ++i) {
+            for (int i = 0; i < static_cast<int>(lines.size()) && i < cur_max_lines; ++i) {
                 if (budget == 0)
                     break;
                 const std::string &full_line = lines[static_cast<std::size_t>(i)];
@@ -405,9 +459,7 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             }
         }
         if (show_advance_prompt) {
-            const int ay = by + bh - 12 + static_cast<int>(std::sin(elapsed * 4.2f) * 1.5f);
-            ui_fill(r, bx + bw - 18, ay, 9, 2, {158, 214, 255, 245});
-            ui_fill(r, bx + bw - 15, ay + 3, 6, 2, {220, 240, 255, 235});
+            draw_flame_cursor(bx + bw - 10, by + bh - 10);
         }
         return;
     }

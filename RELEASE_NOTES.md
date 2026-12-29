@@ -1,3 +1,15 @@
+## v0.1.22
+
+- **Upgraded Magic Cube (`OP_CUBE`) minigame:** `cube_is_solved()` now accepts **any valid `6×6` Latin square** (unique `1–6` in every row and column instead of a single hardcoded array), added **live conflict highlighting** for duplicate row/column entries, added a **filled cell counter (`X/36`)**, and fixed the `-Wformat-truncation` warning in `render_cube()`.
+- **Authentic *Muramasa* PC textbox & advance cursor (`Original` style):**
+  - Replaced the harsh crimson/gold rectangle on narration (`speaker.empty()`) with the **centered vertical rounded translucent dark card** matching `muramasa_en.exe`.
+  - Replaced the inherited *Totono* white/blue horizontal bars with the **glowing golden-white flame/teardrop advance cursor**.
+- **Version sync & UI fixes:** synced `kVersion` (`0.1.11` → **`0.1.22`**) and `APP_VERSION` (`0.1.20` → **`0.1.22`**), and fixed `Optional Add-Ons` copy-paste strings (`453 Scenes` → **`883 Scenes`**, `vo.ypf` → **`voice.npk`**).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.21
 
 - Added `kMaxSeOggBytes` (`320 KB`) guard before `Mix_LoadWAV()` in `play_se()` / `play_env_se()` to skip **39 oversized ambient SE clips** (`320 KB – 2.6 MB` in `sound.npk`) that caused multi-second stalls and OOM risk on PSP.
