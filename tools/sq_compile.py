@@ -60,6 +60,7 @@ OP_ON_GLOBAL_FLAG = 19
 OP_IF = 20
 OP_JUMP = 21
 OP_FLASH = 22
+OP_CUBE = 29
 
 _SLOT_X_MAP: dict[str, str] = {
     "L": "-220",
@@ -753,6 +754,8 @@ def compile_scene(
                             break
             elif cname == "StopBGM":
                 ops.append((OP_STOP_BGM, []))
+            elif cname == "MagicCubeSet":
+                ops.append((OP_CUBE, []))
             elif cname in ("CreateVoice", "SetVoice", "CreateVOICESE"):
                 for a in args:
                     if isinstance(a, str):

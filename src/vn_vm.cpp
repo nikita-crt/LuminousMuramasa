@@ -47,6 +47,7 @@ enum Opcode : std::uint8_t {
     OP_LEAVE = 26,
     OP_CAMERA = 27,
     OP_TONE = 28,
+    OP_CUBE = 29,
     OP_META_SET = 30,
     OP_META_CLEAR = 31,
 };
@@ -219,7 +220,7 @@ bool VnEngine::start(bool resume) {
 }
 
 void VnEngine::run_until_pause() {
-    while (pc_ < ops_.size() && !waiting_ && !choosing_) {
+    while (pc_ < ops_.size() && !waiting_ && !choosing_ && !cube_open_) {
         const Instruction &ins = ops_[pc_++];
         switch (ins.opcode) {
         case OP_TEXT:
@@ -365,6 +366,9 @@ void VnEngine::run_until_pause() {
             speaker_.clear();
             line_.clear();
             break;
+        case OP_CUBE:
+            open_cube();
+            break;
         default:
             break;
         }
@@ -378,6 +382,111 @@ void VnEngine::move_choice(int delta) {
         return;
     const int n = static_cast<int>(pending_choices_.size());
     choice_sel_ = (choice_sel_ + delta + n) % n;
+}
+
+namespace {
+// 6x6 Latin square solution for the Muramasa Magic Cube mini-game overlay.
+constexpr int kCubeSolution[36] = {
+    1, 2, 3, 4, 5, 6,
+    4, 5, 6, 1, 2, 3,
+    2, 3, 1, 6, 4, 5,
+    5, 6, 4, 3, 1, 2,
+    3, 1, 2, 5, 6, 4,
+    6, 4, 5, 2, 3, 1,
+};
+constexpr bool kCubeClues[36] = {
+    true,  false, true,  false, false, true,
+    false, true,  false, true,  false, false,
+    true,  false, false, false, true,  false,
+    false, false, true,  false, false, true,
+    false, true,  false, true,  false, false,
+    true,  false, false, false, true,  true,
+};
+bool cube_is_solved(const int grid[36]) {
+    for (int i = 0; i < 36; ++i)
+        if (grid[i] != kCubeSolution[i])
+            return false;
+    return true;
+}
+} // namespace
+
+void VnEngine::open_cube() {
+    for (int i = 0; i < 36; ++i) {
+        cube_locked_[i] = kCubeClues[i];
+        cube_grid_[i] = kCubeClues[i] ? kCubeSolution[i] : 0;
+    }
+    cube_sel_ = 1;
+    cube_open_ = true;
+    skip_mode_ = false;
+    auto_mode_ = false;
+}
+
+void VnEngine::cube_move(int dx, int dy) {
+    if (!cube_open_)
+        return;
+    if (cube_sel_ >= 36) {
+        // Bottom action bar: 36=HINT, 37=SOLVE, 38=SKIP
+        int idx = cube_sel_ - 36;
+        if (dy < 0)
+            cube_sel_ = 30 + idx * 2;
+        else if (dx != 0)
+            cube_sel_ = 36 + (idx + dx + 3) % 3;
+        return;
+    }
+    int col = cube_sel_ % 6;
+    int row = cube_sel_ / 6;
+    if (dy > 0 && row == 5) {
+        cube_sel_ = 36 + (col / 2);
+        return;
+    }
+    col = (col + dx + 6) % 6;
+    row = (row + dy + 6) % 6;
+    cube_sel_ = row * 6 + col;
+}
+
+void VnEngine::cube_press() {
+    if (!cube_open_)
+        return;
+    if (cube_sel_ == 36) { // HINT: fill one wrong/empty cell
+        for (int i = 0; i < 36; ++i) {
+            if (!cube_locked_[i] && cube_grid_[i] != kCubeSolution[i]) {
+                cube_grid_[i] = kCubeSolution[i];
+                show_toast("Hint filled", 1.0f);
+                break;
+            }
+        }
+    } else if (cube_sel_ == 37) { // SOLVE
+        for (int i = 0; i < 36; ++i)
+            cube_grid_[i] = kCubeSolution[i];
+        cube_open_ = false;
+        show_toast("Magic Cube solved!", 1.5f);
+        run_until_pause();
+        save_progress();
+        return;
+    } else if (cube_sel_ == 38) { // SKIP
+        cube_open_ = false;
+        run_until_pause();
+        return;
+    } else if (cube_sel_ < 36 && !cube_locked_[cube_sel_]) {
+        cube_grid_[cube_sel_] = (cube_grid_[cube_sel_] % 6) + 1;
+    }
+    if (cube_is_solved(cube_grid_)) {
+        cube_open_ = false;
+        show_toast("Magic Cube solved!", 1.6f);
+        run_until_pause();
+        save_progress();
+    }
+}
+
+void VnEngine::cube_back() {
+    if (!cube_open_)
+        return;
+    if (cube_sel_ < 36 && !cube_locked_[cube_sel_] && cube_grid_[cube_sel_] > 0) {
+        cube_grid_[cube_sel_] = 0;
+    } else {
+        cube_open_ = false;
+        run_until_pause();
+    }
 }
 
 void VnEngine::toggle_backlog() {

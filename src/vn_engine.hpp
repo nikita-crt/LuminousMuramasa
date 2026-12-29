@@ -129,6 +129,9 @@ class VnEngine {
     [[nodiscard]] bool choosing() const {
         return choosing_;
     }
+    [[nodiscard]] bool cube_open() const {
+        return cube_open_;
+    }
     [[nodiscard]] bool backlog_open() const {
         return backlog_open_;
     }
@@ -200,6 +203,10 @@ class VnEngine {
     void advance();
     void rollback();
     void move_choice(int delta);
+    void open_cube();
+    void cube_move(int dx, int dy);
+    void cube_press();
+    void cube_back();
     void toggle_backlog();
     void scroll_backlog(int delta);
     void backlog_confirm(); // jump back or replay voice of selected line
@@ -283,6 +290,7 @@ class VnEngine {
     bool load_state_file(const std::string &path);
 
     void render_choices(float elapsed) const;
+    void render_cube(float elapsed) const;
     void render_backlog() const;
     void render_quick_bar(const UiTheme &theme) const;
 
@@ -312,6 +320,10 @@ class VnEngine {
     bool choosing_{};
     int choice_sel_{};
     int last_select_{};
+    bool cube_open_{};
+    int cube_sel_{};
+    int cube_grid_[36]{};
+    bool cube_locked_[36]{};
     std::set<int> flags_;
     std::set<int> global_flags_;
 

@@ -152,6 +152,63 @@ void VnEngine::render_choices(float elapsed) const {
                    FontKind::Body);
 }
 
+void VnEngine::render_cube(float elapsed) const {
+    (void)elapsed;
+    SoftText &st = soft_text();
+    const Rgba crimson{214, 52, 72, 255};
+    const Rgba gold{234, 192, 92, 255};
+    ui_fill(renderer_, 0, 0, kScreenW, kScreenH, {8, 6, 10, 178});
+
+    const int bw = 248;
+    const int bh = 250;
+    const int bx = (kScreenW - bw) / 2;
+    const int by = 11;
+    ui_draw_double_card(renderer_, bx, by, bw, bh, 12, {20, 14, 18, 248}, crimson, {234, 192, 92, 110}, {0, 0, 0, 150});
+    st.draw_center(bx + bw / 2, by + 9, "MAGIC CUBE  (6x6)", gold, 11, FontKind::Title);
+    st.draw_center(bx + bw / 2, by + 23, "Fill each row & column with 1-6", {198, 182, 188, 255}, 8, FontKind::Body);
+
+    constexpr int kCell = 27;
+    constexpr int kGap = 3;
+    const int grid_w = 6 * kCell + 5 * kGap;
+    const int gx = bx + (bw - grid_w) / 2;
+    const int gy = by + 37;
+    for (int i = 0; i < 36; ++i) {
+        const int col = i % 6;
+        const int row = i / 6;
+        const int cx = gx + col * (kCell + kGap);
+        const int cy = gy + row * (kCell + kGap);
+        const bool sel = (i == cube_sel_);
+        const bool locked = cube_locked_[i];
+        const Rgba bg = sel ? crimson : (locked ? Rgba{46, 32, 26, 255} : Rgba{32, 24, 30, 245});
+        const Rgba border = sel ? Rgba{255, 244, 224, 255} : (locked ? gold : Rgba{110, 74, 82, 200});
+        ui_fill_round_rect(renderer_, cx, cy, kCell, kCell, 5, bg);
+        ui_stroke_round_rect(renderer_, cx, cy, kCell, kCell, 5, border);
+        if (cube_grid_[i] > 0) {
+            char num[4];
+            std::snprintf(num, sizeof num, "%d", cube_grid_[i]);
+            st.draw_center(cx + kCell / 2, cy + 6, num, locked ? gold : Rgba{252, 248, 250, 255}, 12, FontKind::Title);
+        }
+    }
+
+    // Bottom action bar: HINT / SOLVE / SKIP
+    static const char *kActions[3] = {"HINT", "SOLVE", "SKIP"};
+    const int aw = 62;
+    const int ah = 21;
+    const int ay = gy + 6 * (kCell + kGap) + 4;
+    const int ax0 = bx + (bw - (3 * aw + 2 * 8)) / 2;
+    for (int i = 0; i < 3; ++i) {
+        const bool sel = (cube_sel_ == 36 + i);
+        const int ax = ax0 + i * (aw + 8);
+        const Rgba bg = sel ? (i == 1 ? Rgba{48, 152, 98, 255} : crimson) : Rgba{38, 28, 34, 240};
+        ui_fill_round_rect(renderer_, ax, ay, aw, ah, 6, bg);
+        ui_stroke_round_rect(renderer_, ax, ay, aw, ah, 6, sel ? Rgba{255, 250, 240, 255} : gold);
+        st.draw_center(ax + aw / 2, ay + 5, kActions[i], {252, 248, 250, 255}, 9, FontKind::Title);
+    }
+
+    st.draw_center(bx + bw / 2, by + bh - 12, "D-pad: Move  X: Set  O: Clear/Skip", {190, 178, 184, 255}, 8,
+                   FontKind::Body);
+}
+
 void VnEngine::render_backlog() const {
     SoftText &st = soft_text();
     const Rgba bg = light_theme_ ? Rgba{250, 252, 255, 238} : Rgba{10, 16, 28, 242};
@@ -551,6 +608,11 @@ void VnEngine::render(float elapsed, bool paused) {
             const std::uint8_t fa = static_cast<std::uint8_t>((1.0f - std::max(0.f, ft)) * 220.f);
             fill(renderer_, 0, 0, kScreenW, kScreenH, flash_color_.r, flash_color_.g, flash_color_.b, fa);
         }
+    }
+
+    if (cube_open_) {
+        render_cube(elapsed);
+        return;
     }
 
     if (backlog_open_) {
