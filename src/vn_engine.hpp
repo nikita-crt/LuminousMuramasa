@@ -73,6 +73,8 @@ struct RollbackSnapshot {
     std::string bgm_name;
     std::string env_se_name;
     std::string tone_type;
+    bool veil_active{};
+    std::uint8_t veil_r{}, veil_g{}, veil_b{}, veil_a{};
     std::set<int> flags;
     std::vector<SnapshotChar> chars;
 };
@@ -268,6 +270,10 @@ class VnEngine {
     void clear_chars(const std::string &id);
     void move_char(const std::string &id, int mx, int my, int time_ms, bool leaving);
     void set_camera(int x, int y, int time_ms);
+    void set_zoom(int from_pct, int to_pct, int time_ms);
+    void trigger_shake(int amp, int duration_ms);
+    void trigger_fx(const std::string &kind, int duration_ms);
+    void trigger_transition(const std::string &kind, int duration_ms);
     void set_tone(const std::string &tone_type);
     void trigger_flash(const std::string &color_str, int duration_ms);
     void play_bgm(const std::string &name, int fade_ms);
@@ -361,7 +367,22 @@ class VnEngine {
 
     int cam_from_x_{}, cam_from_y_{}, cam_to_x_{}, cam_to_y_{};
     float cam_start_{-1.f}, cam_dur_{0.6f};
+    float cam_zoom_from_{1.f}, cam_zoom_to_{1.f};
+    float cam_zoom_start_{-1.f}, cam_zoom_dur_{0.6f};
+    float shake_start_{-1.f}, shake_dur_{0.f};
+    int shake_amp_{};
     std::string tone_type_;
+
+    // Persistent screen veil (CreateColorSP/EX + Fade + FadeDelete blackout/whiteout lifecycle)
+    SDL_Color veil_color_{0, 0, 0, 255};
+    float veil_from_a_{0.f}, veil_to_a_{0.f}, veil_cur_a_{0.f};
+    float veil_start_{-1.f}, veil_dur_{0.4f};
+    bool veil_animating_{};
+
+    // GPU-cached mask wipe transition (blind, circle, slide_u/d/l/r, mosaic, noise)
+    std::string trans_kind_;
+    float trans_start_{-1.f}, trans_dur_{0.45f};
+    bool trans_active_{};
 
     // Flash effect
     SDL_Color flash_color_{255, 255, 255, 255};

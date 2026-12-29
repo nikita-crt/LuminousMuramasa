@@ -523,6 +523,11 @@ void VnEngine::capture_rollback() {
     snap.bgm_name = bgm_name_;
     snap.env_se_name = env_se_name_;
     snap.tone_type = tone_type_;
+    snap.veil_active = (veil_to_a_ >= 1.f);
+    snap.veil_r = veil_color_.r;
+    snap.veil_g = veil_color_.g;
+    snap.veil_b = veil_color_.b;
+    snap.veil_a = static_cast<std::uint8_t>(std::max(0.f, std::min(255.f, veil_to_a_)));
     snap.flags = flags_;
     for (const CharSlot &c : chars_) {
         if (!c.leaving)
@@ -545,6 +550,10 @@ bool VnEngine::restore_snapshot(const RollbackSnapshot &snap) {
     line_ = snap.line;
     blackout_ = snap.blackout;
     tone_type_ = snap.tone_type;
+    veil_color_ = SDL_Color{snap.veil_r, snap.veil_g, snap.veil_b, 255};
+    veil_from_a_ = veil_to_a_ = veil_cur_a_ = snap.veil_active ? static_cast<float>(snap.veil_a) : 0.f;
+    veil_start_ = -1.f;
+    veil_animating_ = false;
     if (!snap.bg_name.empty())
         set_bg(snap.bg_name, false);
     clear_char_textures();
@@ -828,14 +837,93 @@ void VnEngine::move_char(const std::string &id, int mx, int my, int time_ms, boo
 }
 
 void VnEngine::set_camera(int x, int y, int time_ms) {
+    // Compiler already converts PC coords into direct PSP pixel offsets (no double division!).
+    const int nx = std::max(-64, std::min(64, x));
+    const int ny = std::max(-42, std::min(42, y));
+    if (time_ms <= 0) {
+        cam_from_x_ = cam_to_x_ = nx;
+        cam_from_y_ = cam_to_y_ = ny;
+        cam_start_ = -1.f;
+        return;
+    }
     cam_from_x_ = cam_to_x_;
     cam_from_y_ = cam_to_y_;
-    // Clamp subtle pan so edges never leave awkward gaps on 480x272.
-    cam_to_x_ = std::max(-16, std::min(16, x / 16));
-    cam_to_y_ = std::max(-10, std::min(10, y / 20));
+    cam_to_x_ = nx;
+    cam_to_y_ = ny;
     cam_start_ = last_elapsed_;
-    cam_dur_ = std::max(0.2f, static_cast<float>(time_ms) / 1000.f *
-                                  effects_speed_mul(textbox_prefs_.effects_speed));
+    cam_dur_ = std::max(0.08f, static_cast<float>(time_ms) / 1000.f *
+                                   effects_speed_mul(textbox_prefs_.effects_speed));
+}
+
+void VnEngine::set_zoom(int from_pct, int to_pct, int time_ms) {
+    // -1 sentinel means chain smoothly from current zoom target.
+    const float fz = (from_pct < 0)
+                         ? cam_zoom_to_
+                         : std::max(0.65f, std::min(2.20f, static_cast<float>(from_pct) / 100.f));
+    const float tz = std::max(0.65f, std::min(2.20f, static_cast<float>(to_pct) / 100.f));
+    if (time_ms <= 0) {
+        cam_zoom_from_ = cam_zoom_to_ = tz;
+        cam_zoom_start_ = -1.f;
+        return;
+    }
+    cam_zoom_from_ = fz;
+    cam_zoom_to_ = tz;
+    cam_zoom_start_ = last_elapsed_;
+    cam_zoom_dur_ = std::max(0.08f, static_cast<float>(time_ms) / 1000.f *
+                                        effects_speed_mul(textbox_prefs_.effects_speed));
+}
+
+void VnEngine::trigger_shake(int amp, int duration_ms) {
+    if (amp <= 0 || duration_ms <= 0) {
+        shake_start_ = -1.f;
+        shake_amp_ = 0;
+        return;
+    }
+    shake_amp_ = std::max(1, std::min(24, amp));
+    shake_dur_ = std::max(0.08f, std::min(3.0f, static_cast<float>(duration_ms) / 1000.f *
+                                                    effects_speed_mul(textbox_prefs_.effects_speed)));
+    shake_start_ = last_elapsed_;
+}
+
+void VnEngine::trigger_fx(const std::string &kind, int duration_ms) {
+    const std::string k = lower_str(kind);
+    const bool instant = (duration_ms <= 0);
+    const float dur = instant ? 0.f
+                              : std::max(0.08f, std::min(6.0f, static_cast<float>(duration_ms) / 1000.f *
+                                                                   effects_speed_mul(textbox_prefs_.effects_speed)));
+    auto set_veil = [&](SDL_Color col, float target_a) {
+        veil_color_ = col;
+        if (instant || !textbox_prefs_.screen_effects) {
+            veil_from_a_ = veil_to_a_ = veil_cur_a_ = target_a;
+            veil_animating_ = false;
+            veil_start_ = -1.f;
+        } else {
+            veil_from_a_ = veil_cur_a_;
+            veil_to_a_ = target_a;
+            veil_dur_ = dur;
+            veil_start_ = -1.f;
+            veil_animating_ = true;
+        }
+    };
+    if (k == "veil_black") {
+        set_veil(SDL_Color{0, 0, 0, 255}, 255.f);
+    } else if (k == "veil_white") {
+        set_veil(SDL_Color{255, 255, 255, 255}, 255.f);
+    } else if (k == "veil_red") {
+        set_veil(SDL_Color{185, 16, 22, 255}, 215.f);
+    } else if (k == "veil_clear") {
+        set_veil(veil_color_, 0.f);
+    }
+}
+
+void VnEngine::trigger_transition(const std::string &kind, int duration_ms) {
+    if (!textbox_prefs_.screen_effects || duration_ms <= 0)
+        return;
+    trans_kind_ = lower_str(kind);
+    trans_dur_ = std::max(0.14f, std::min(2.5f, static_cast<float>(duration_ms) / 1000.f *
+                                                    effects_speed_mul(textbox_prefs_.effects_speed)));
+    trans_start_ = -1.f;
+    trans_active_ = true;
 }
 
 void VnEngine::set_tone(const std::string &tone_type) {

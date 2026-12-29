@@ -50,6 +50,10 @@ enum Opcode : std::uint8_t {
     OP_CUBE = 29,
     OP_META_SET = 30,
     OP_META_CLEAR = 31,
+    OP_SHAKE = 32,
+    OP_ZOOM = 33,
+    OP_FX = 34,
+    OP_TRANSITION = 35,
 };
 
 std::string lower_str(std::string s) {
@@ -194,12 +198,20 @@ bool VnEngine::load_scenario(const std::string &stem, std::size_t start_pc, bool
     ui_hidden_ = false;
     blackout_ = false;
     tone_type_.clear();
+    veil_from_a_ = veil_to_a_ = veil_cur_a_ = 0.f;
+    veil_start_ = -1.f;
+    veil_animating_ = false;
     if (start_pc == 0) {
         clear_char_textures();
         clear_prev_bg();
         flash_active_ = false;
+        trans_active_ = false;
         cam_from_x_ = cam_from_y_ = cam_to_x_ = cam_to_y_ = 0;
         cam_start_ = -1.f;
+        cam_zoom_from_ = cam_zoom_to_ = 1.f;
+        cam_zoom_start_ = -1.f;
+        shake_start_ = -1.f;
+        shake_amp_ = 0;
     }
     lines_since_autosave_ = 0;
     if (auto_run)
@@ -368,6 +380,27 @@ void VnEngine::run_until_pause() {
             break;
         case OP_CUBE:
             open_cube();
+            break;
+        case OP_SHAKE:
+            if (ins.args.size() >= 2)
+                trigger_shake(std::atoi(str(ins.args[0]).c_str()), std::atoi(str(ins.args[1]).c_str()));
+            break;
+        case OP_ZOOM:
+            if (ins.args.size() >= 3)
+                set_zoom(std::atoi(str(ins.args[0]).c_str()), std::atoi(str(ins.args[1]).c_str()),
+                         std::atoi(str(ins.args[2]).c_str()));
+            break;
+        case OP_FX:
+            if (!ins.args.empty()) {
+                const int ms = ins.args.size() >= 2 ? std::atoi(str(ins.args[1]).c_str()) : 400;
+                trigger_fx(str(ins.args[0]), ms);
+            }
+            break;
+        case OP_TRANSITION:
+            if (!ins.args.empty()) {
+                const int ms = ins.args.size() >= 2 ? std::atoi(str(ins.args[1]).c_str()) : 420;
+                trigger_transition(str(ins.args[0]), ms);
+            }
             break;
         default:
             break;
@@ -560,6 +593,10 @@ void VnEngine::advance() {
         step_scenario(1);
         return;
     }
+    if (waiting_ && trans_active_) {
+        trans_active_ = false;
+        return;
+    }
     if (waiting_ && !line_fully_shown_) {
         line_fully_shown_ = true;
         line_done_elapsed_ = last_elapsed_;
@@ -588,8 +625,16 @@ void VnEngine::step_scenario(int delta) {
     clear_prev_bg();
     clear_char_textures();
     flash_active_ = false;
+    trans_active_ = false;
+    veil_from_a_ = veil_to_a_ = veil_cur_a_ = 0.f;
+    veil_start_ = -1.f;
+    veil_animating_ = false;
     cam_from_x_ = cam_from_y_ = cam_to_x_ = cam_to_y_ = 0;
     cam_start_ = -1.f;
+    cam_zoom_from_ = cam_zoom_to_ = 1.f;
+    cam_zoom_start_ = -1.f;
+    shake_start_ = -1.f;
+    shake_amp_ = 0;
     pending_choices_.clear();
     choosing_ = false;
     skip_mode_ = false;

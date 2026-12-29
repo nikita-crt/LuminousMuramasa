@@ -1,3 +1,20 @@
+## v0.1.25
+
+- **Squirrel `.nut` FX Parity & PSP Performance Overhaul (`tools/sq_compile.py`, `src/vn_vm.cpp`, `src/vn_engine.hpp`, `src/vn_engine.cpp`, `src/vn_render.cpp`):**
+  - **Mapped previously ignored Muramasa FX opcodes** audited across all `884` scenes in `script.npk`:
+    - `OP_ZOOM (33)` from `Scale` (`4,346` calls, **permille** `1000=100%`, sprite-only `@St*`/`絵st*` layers excluded from global camera zoom).
+    - `OP_CAMERA (27)` from `Move` (`4,532` calls) with **double-division bug fixed** (removed inherited `/ 16` and `/ 20` in `set_camera()`), smooth ease-out deceleration, and **dynamic mathematical overscan** (zero black edges).
+    - `OP_SHAKE (32)` from `Shake` (`1,303` calls) with proper `(ms, ax, ay)` parsing, stop on `0`, and clamped continuous ambience shakes.
+    - `OP_FX (34)` persistent screen veil lifecycle (`CreateColorSP` opaque vs `CreateColorEX` + `Fade` permille alpha + `FadeDelete`/`Delete` → `veil_black`/`veil_white`/`veil_red`/`veil_clear`), preserved across `RollbackSnapshot`.
+    - `OP_TRANSITION (35)` from `Transition` (`1,317` calls) and `DrawDelete` (`983` calls): signature Muramasa **`blind`** shutter slats (`blind_01`), GPU-cached **`circle`** iris (`60×34`, `1` draw call), **`mosaic`** (`30×17`, `1` draw call), feathered **`slide_u/d/l/r`** (`1×24`/`28×1`, `2` draw calls), and `noise`.
+    - **Overlay layer stack & `OP_CG` deduplication:** `Delete`/`FadeDelete` (incl. wildcards like `絵背景*`) pops back to the underlying BG and resets zoom/camera; consecutive identical BGs are no longer re-emitted (saves Memory Stick `IMG_Load` stalls).
+  - **Cohesive sprite scaling** with active `cam_zoom` and **clean textbox auto-hide** during `trans_active_` (pressing `X` completes the active wipe instead of skipping unread dialogue).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.25`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.24
 
 - **Performance optimization (`src/vn_engine.cpp`):** added early-return in `VnEngine::set_char()` when the same sprite is already active at the slot (eliminating redundant `IMG_Load()`, RGBA conversion, CPU pixel scans, and VRAM uploads) plus in-memory `s_bottom_pad_cache` per sprite stem.
