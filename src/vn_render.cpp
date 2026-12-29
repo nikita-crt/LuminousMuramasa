@@ -212,14 +212,14 @@ void VnEngine::render_cube(float elapsed) const {
 
 void VnEngine::render_backlog() const {
     SoftText &st = soft_text();
-    const Rgba bg = light_theme_ ? Rgba{250, 252, 255, 238} : Rgba{10, 16, 28, 242};
-    const Rgba outer = light_theme_ ? Rgba{94, 138, 214, 230} : Rgba{112, 196, 255, 218};
-    const Rgba inner = light_theme_ ? Rgba{168, 196, 240, 145} : Rgba{76, 134, 188, 105};
-    const Rgba title_c = light_theme_ ? Rgba{58, 98, 184, 255} : Rgba{168, 220, 255, 255};
-    const Rgba txt_c = light_theme_ ? Rgba{42, 48, 68, 255} : Rgba{238, 246, 255, 255};
-    const Rgba muted_c = light_theme_ ? Rgba{92, 108, 144, 255} : Rgba{178, 212, 242, 255};
-    const Rgba line_c = light_theme_ ? Rgba{172, 198, 238, 180} : Rgba{76, 134, 188, 148};
-    const Rgba sel_bg = light_theme_ ? Rgba{216, 230, 254, 220} : Rgba{32, 62, 98, 218};
+    const Rgba bg = light_theme_ ? Rgba{254, 250, 244, 242} : Rgba{22, 11, 13, 242};
+    const Rgba outer = light_theme_ ? Rgba{178, 38, 52, 228} : Rgba{228, 72, 86, 222};
+    const Rgba inner = light_theme_ ? Rgba{198, 148, 72, 150} : Rgba{224, 180, 84, 114};
+    const Rgba title_c = light_theme_ ? Rgba{162, 34, 48, 255} : Rgba{242, 202, 116, 255};
+    const Rgba txt_c = light_theme_ ? Rgba{36, 22, 20, 255} : Rgba{252, 238, 224, 255};
+    const Rgba muted_c = light_theme_ ? Rgba{96, 70, 62, 255} : Rgba{222, 188, 146, 255};
+    const Rgba line_c = light_theme_ ? Rgba{198, 148, 72, 175} : Rgba{176, 56, 68, 152};
+    const Rgba sel_bg = light_theme_ ? Rgba{244, 226, 214, 224} : Rgba{86, 24, 30, 220};
 
     ui_draw_double_card(renderer_, 12, 10, kScreenW - 24, kScreenH - 20, 12, bg, outer, inner,
                         {14, 16, 36, 95});

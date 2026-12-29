@@ -1,3 +1,12 @@
+## v0.1.19
+
+- Customized **Backlog** overlay palette (dark lacquer/crimson/gold & light `Ivory Washi`), replacing the inherited `euphoria` blue.
+- Includes the fixed `--scripts-only` `/cg/` sprite classification in `tools/build_muramasa_data.py` (`OP_CHAR = 1,617`).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.18
 
 - Windows Setup launcher now self-updates in place (downloads `.exe.new`, swaps via `.bat`, and relaunches automatically instead of downloading side-by-side or opening GitHub).
