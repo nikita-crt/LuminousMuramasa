@@ -1,3 +1,12 @@
+## v0.1.20
+
+- Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).
+- Synced launcher `APP_VERSION` to `0.1.20`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.19
 
 - Customized **Backlog** overlay palette (dark lacquer/crimson/gold & light `Ivory Washi`), replacing the inherited `euphoria` blue.
