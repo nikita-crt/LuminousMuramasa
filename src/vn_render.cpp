@@ -403,20 +403,27 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         };
 
         const bool nvl_mode = speaker.empty() && !is_end_msg;
-        int bx = 0, by = 0, pad_x = 14, pad_y = 11, cur_max_lines = max_lines;
+        int bx = 0, by = 0, pad_x = 14, pad_y = 11, cur_max_lines = std::max(max_lines, 7);
+        std::vector<std::string> lines;
         if (nvl_mode) {
             // Centered vertical rounded card matching muramasa_en.exe narration (1024x576 -> 480x272)
             bw = 186;
             bh = 166;
-            bx = (kScreenW - bw) / 2;
-            by = (kScreenH - bh) / 2 + 12;
             pad_x = 12;
             pad_y = 12;
-            cur_max_lines = 9;
+            cur_max_lines = 10;
+            lines = st.wrap_px(text, bw - pad_x * 2, font_sz, body_kind);
+            const int shown = std::max(1, std::min(static_cast<int>(lines.size()), cur_max_lines));
+            bh = std::max(bh, pad_y * 2 + shown * line_h + 6);
+            bx = (kScreenW - bw) / 2;
+            by = std::max(8, (kScreenH - bh) / 2 + 12);
             ui_fill_round_rect(r, bx, by, bw, bh, 7, {12, 9, 8, bg_a});
         } else {
             bw = 456;
-            bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 90 : 74);
+            lines = is_end_msg ? std::vector<std::string>{} : st.wrap_px(text, bw - pad_x * 2 - 12, font_sz, body_kind);
+            const int shown = is_end_msg ? 2 : std::max(1, std::min(static_cast<int>(lines.size()), cur_max_lines));
+            const int base_bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 90 : 74);
+            bh = std::max(base_bh, pad_y * 2 + shown * line_h + 4);
             bx = (kScreenW - bw) / 2;
             by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 6);
             ui_fill_round_rect(r, bx, by, bw, bh, 6, {14, 10, 9, bg_a});
@@ -437,7 +444,6 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
                              "Press Confirm for next scene, or Back for menu.", {226, 206, 168, 255}, pc_out,
                              std::max(10, font_sz - 1), body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x * 2 - (nvl_mode ? 0 : 12), font_sz, body_kind);
             std::size_t budget = visible_chars;
             for (int i = 0; i < static_cast<int>(lines.size()) && i < cur_max_lines; ++i) {
                 if (budget == 0)

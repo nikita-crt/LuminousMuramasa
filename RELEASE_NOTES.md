@@ -1,3 +1,12 @@
+## v0.1.23
+
+- **Fixed long-paragraph truncation & unbroken token overflow:** `SoftText::wrap_px()` now breaks long unbroken tokens safely (UTF-8), and both ADV & NVL `Original` cards wrap once before sizing and auto-expand height cleanly (up to `7` ADV / `10` NVL lines).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.23`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.22
 
 - **Upgraded Magic Cube (`OP_CUBE`) minigame:** `cube_is_solved()` now accepts **any valid `6×6` Latin square** (unique `1–6` in every row and column instead of a single hardcoded array), added **live conflict highlighting** for duplicate row/column entries, added a **filled cell counter (`X/36`)**, and fixed the `-Wformat-truncation` warning in `render_cube()`.
