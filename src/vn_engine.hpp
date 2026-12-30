@@ -96,6 +96,7 @@ struct SaveState {
     std::string bg_name;
     std::uint64_t play_seconds{};
     std::vector<int> flags;
+    int last_select{};
 };
 
 constexpr int kSaveSlotCount = 36;
@@ -286,6 +287,7 @@ class VnEngine {
     void ensure_cg_index();
     void clear_char_textures();
     void clear_prev_bg();
+    void clear_render_fx_textures();
     void load_bg_into_slot(SDL_Texture *&tex, int &tw, int &th, const std::string &key);
 
     void save_global_data() const;

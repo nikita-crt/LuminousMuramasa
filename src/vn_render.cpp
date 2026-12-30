@@ -56,7 +56,25 @@ Rgba character_dialogue_color(const std::string &speaker, bool dark_bg, Rgba fal
     return fallback;
 }
 
+SDL_Texture *g_circ_tex = nullptr;
+SDL_Renderer *g_circ_ren = nullptr;
+SDL_Texture *g_mos_tex = nullptr;
+SDL_Renderer *g_mos_ren = nullptr;
+
 } // namespace
+
+void VnEngine::clear_render_fx_textures() {
+    if (g_circ_tex != nullptr) {
+        SDL_DestroyTexture(g_circ_tex);
+        g_circ_tex = nullptr;
+        g_circ_ren = nullptr;
+    }
+    if (g_mos_tex != nullptr) {
+        SDL_DestroyTexture(g_mos_tex);
+        g_mos_tex = nullptr;
+        g_mos_ren = nullptr;
+    }
+}
 
 void VnEngine::render_choices(float elapsed) const {
     (void)elapsed;
@@ -784,24 +802,22 @@ void VnEngine::render(float elapsed, bool paused) {
                 } else if (trans_kind_ == "circle") {
                     // Cached 64x36 (16px-aligned width for PSP GU) smooth circular iris mask (1 draw call!)
                     constexpr int kCW = 64, kCH = 36;
-                    static SDL_Texture *s_circ_tex = nullptr;
-                    static SDL_Renderer *s_circ_ren = nullptr;
-                    if (s_circ_tex != nullptr && s_circ_ren != renderer_) {
-                        SDL_DestroyTexture(s_circ_tex);
-                        s_circ_tex = nullptr;
+                    if (g_circ_tex != nullptr && g_circ_ren != renderer_) {
+                        SDL_DestroyTexture(g_circ_tex);
+                        g_circ_tex = nullptr;
                     }
-                    if (s_circ_tex == nullptr) {
-                        s_circ_tex = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                    if (g_circ_tex == nullptr) {
+                        g_circ_tex = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
                                                        kCW, kCH);
-                        if (s_circ_tex != nullptr) {
-                            SDL_SetTextureBlendMode(s_circ_tex, SDL_BLENDMODE_BLEND);
-                            s_circ_ren = renderer_;
+                        if (g_circ_tex != nullptr) {
+                            SDL_SetTextureBlendMode(g_circ_tex, SDL_BLENDMODE_BLEND);
+                            g_circ_ren = renderer_;
                         }
                     }
-                    if (s_circ_tex != nullptr) {
+                    if (g_circ_tex != nullptr) {
                         void *pixels = nullptr;
                         int pitch = 0;
-                        if (SDL_LockTexture(s_circ_tex, nullptr, &pixels, &pitch) == 0) {
+                        if (SDL_LockTexture(g_circ_tex, nullptr, &pixels, &pitch) == 0) {
                             const float open_r = (1.0f - ease) * 1.18f;
                             for (int cy = 0; cy < kCH; ++cy) {
                                 auto *row = reinterpret_cast<std::uint32_t *>(
@@ -815,15 +831,13 @@ void VnEngine::render(float elapsed, bool paused) {
                                     row[cx] = (static_cast<std::uint32_t>(a) << 24);
                                 }
                             }
-                            SDL_UnlockTexture(s_circ_tex);
+                            SDL_UnlockTexture(g_circ_tex);
                         }
                         SDL_Rect dst{0, 0, kScreenW, kScreenH};
-                        SDL_RenderCopy(renderer_, s_circ_tex, nullptr, &dst);
+                        SDL_RenderCopy(renderer_, g_circ_tex, nullptr, &dst);
                     }
                 } else if (trans_kind_ == "mosaic") {
                     constexpr int kMW = 32, kMH = 18;
-                    static SDL_Texture *s_mos_tex = nullptr;
-                    static SDL_Renderer *s_mos_ren = nullptr;
                     static std::uint8_t s_mos_thr[kMW * kMH];
                     static bool s_mos_init = false;
                     if (!s_mos_init) {
@@ -834,23 +848,23 @@ void VnEngine::render(float elapsed, bool paused) {
                         }
                         s_mos_init = true;
                     }
-                    if (s_mos_tex != nullptr && s_mos_ren != renderer_) {
-                        SDL_DestroyTexture(s_mos_tex);
-                        s_mos_tex = nullptr;
+                    if (g_mos_tex != nullptr && g_mos_ren != renderer_) {
+                        SDL_DestroyTexture(g_mos_tex);
+                        g_mos_tex = nullptr;
                     }
-                    if (s_mos_tex == nullptr) {
-                        s_mos_tex = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                    if (g_mos_tex == nullptr) {
+                        g_mos_tex = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
                                                       kMW, kMH);
-                        if (s_mos_tex != nullptr) {
-                            SDL_SetTextureBlendMode(s_mos_tex, SDL_BLENDMODE_BLEND);
-                            SDL_SetTextureScaleMode(s_mos_tex, SDL_ScaleModeNearest);
-                            s_mos_ren = renderer_;
+                        if (g_mos_tex != nullptr) {
+                            SDL_SetTextureBlendMode(g_mos_tex, SDL_BLENDMODE_BLEND);
+                            SDL_SetTextureScaleMode(g_mos_tex, SDL_ScaleModeNearest);
+                            g_mos_ren = renderer_;
                         }
                     }
-                    if (s_mos_tex != nullptr) {
+                    if (g_mos_tex != nullptr) {
                         void *pixels = nullptr;
                         int pitch = 0;
-                        if (SDL_LockTexture(s_mos_tex, nullptr, &pixels, &pitch) == 0) {
+                        if (SDL_LockTexture(g_mos_tex, nullptr, &pixels, &pitch) == 0) {
                             const float thresh = u * 1.15f;
                             for (int my = 0; my < kMH; ++my) {
                                 auto *row = reinterpret_cast<std::uint32_t *>(
@@ -862,10 +876,10 @@ void VnEngine::render(float elapsed, bool paused) {
                                     row[mx] = (static_cast<std::uint32_t>(a) << 24);
                                 }
                             }
-                            SDL_UnlockTexture(s_mos_tex);
+                            SDL_UnlockTexture(g_mos_tex);
                         }
                         SDL_Rect dst{0, 0, kScreenW, kScreenH};
-                        SDL_RenderCopy(renderer_, s_mos_tex, nullptr, &dst);
+                        SDL_RenderCopy(renderer_, g_mos_tex, nullptr, &dst);
                     }
                 } else if (trans_kind_ == "noise") {
                     std::uint32_t sd = 0x51F73Au ^ (static_cast<std::uint32_t>(elapsed * 30.f) * 2654435761u);
