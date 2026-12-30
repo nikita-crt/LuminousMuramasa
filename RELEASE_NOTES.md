@@ -1,3 +1,12 @@
+## v0.1.26
+
+- **Fixed PSP hardware `1×N` / `N×1` GU texture stride corruption (`src/vn_render.cpp`):** replaced `1×24` (`s_fe_v`) and `28×1` (`s_fe_h`) slide-feather textures with 8 zero-VRAM solid `fill()` bands and aligned `s_mos_tex` (`32×18`) and `s_circ_tex` (`64×36`) to 16px widths for clean PSP GU rendering.
+- Synced `kVersion` and `APP_VERSION` to **`0.1.26`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.25
 
 - **Squirrel `.nut` FX Parity & PSP Performance Overhaul (`tools/sq_compile.py`, `src/vn_vm.cpp`, `src/vn_engine.hpp`, `src/vn_engine.cpp`, `src/vn_render.cpp`):**
