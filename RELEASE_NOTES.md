@@ -1,3 +1,12 @@
+## v0.1.27
+
+- **Fixed PSP Memory Stick FX timing drift (`src/vn_engine.cpp`, `src/vn_render.cpp`):** all 7 animation clocks (`cam_start_`, `cam_zoom_start_`, `shake_start_`, `bg_fade_start_`, `flash_start_`, `slot.fade_start`, `slot.move_start`) now use deferred start sentinels (`-1.f` / `-2.f`) so every pan, zoom, shake, fade, and flash begins on the **first rendered frame AFTER Memory Stick PNG/audio I/O finishes**.
+- Synced `kVersion` and `APP_VERSION` to **`0.1.27`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.26
 
 - **Fixed PSP hardware `1×N` / `N×1` GU texture stride corruption (`src/vn_render.cpp`):** replaced `1×24` (`s_fe_v`) and `28×1` (`s_fe_h`) slide-feather textures with 8 zero-VRAM solid `fill()` bands and aligned `s_mos_tex` (`32×18`) and `s_circ_tex` (`64×36`) to 16px widths for clean PSP GU rendering.

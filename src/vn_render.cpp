@@ -546,9 +546,11 @@ void VnEngine::render(float elapsed, bool paused) {
     if (!paused)
         tick_playtime(elapsed);
 
-    // Smooth camera pan (Dxl1d deceleration), zoom & shake offset
+    // Smooth camera pan (Dxl1d deceleration), zoom & shake offset (deferred clocks start AFTER Memory Stick I/O!)
     int cam_dx = cam_to_x_, cam_dy = cam_to_y_;
-    if (cam_start_ >= 0.f) {
+    if (cam_start_ != -1.f) {
+        if (cam_start_ < 0.f)
+            cam_start_ = elapsed;
         const float ct = (elapsed - cam_start_) / std::max(0.05f, cam_dur_);
         if (ct >= 1.0f)
             cam_start_ = -1.f;
@@ -560,7 +562,9 @@ void VnEngine::render(float elapsed, bool paused) {
         }
     }
     float cam_zoom = cam_zoom_to_;
-    if (cam_zoom_start_ >= 0.f) {
+    if (cam_zoom_start_ != -1.f) {
+        if (cam_zoom_start_ < 0.f)
+            cam_zoom_start_ = elapsed;
         const float zt = (elapsed - cam_zoom_start_) / std::max(0.05f, cam_zoom_dur_);
         if (zt >= 1.0f)
             cam_zoom_start_ = -1.f;
@@ -570,7 +574,9 @@ void VnEngine::render(float elapsed, bool paused) {
             cam_zoom = cam_zoom_from_ + (cam_zoom_to_ - cam_zoom_from_) * ease;
         }
     }
-    if (textbox_prefs_.screen_effects && shake_start_ >= 0.f && shake_amp_ > 0) {
+    if (textbox_prefs_.screen_effects && shake_start_ != -1.f && shake_amp_ > 0) {
+        if (shake_start_ < 0.f)
+            shake_start_ = elapsed;
         const float st = (elapsed - shake_start_) / std::max(0.05f, shake_dur_);
         if (st >= 1.0f) {
             shake_start_ = -1.f;
@@ -607,6 +613,8 @@ void VnEngine::render(float elapsed, bool paused) {
     fill(renderer_, 0, 0, kScreenW, kScreenH, 0, 0, 0, 255);
 
     if (bg_fade_active_) {
+        if (bg_fade_start_ < 0.f)
+            bg_fade_start_ = elapsed;
         const float t = (elapsed - bg_fade_start_) / std::max(0.05f, bg_fade_dur_);
         if (t >= 1.0f) {
             clear_prev_bg();
@@ -641,12 +649,18 @@ void VnEngine::render(float elapsed, bool paused) {
                 continue;
             }
             std::uint8_t alpha = 255;
-            if (textbox_prefs_.screen_effects && slot.fade_start >= 0.f) {
+            if (textbox_prefs_.screen_effects && slot.fade_start != -1.f) {
+                if (slot.fade_start < 0.f)
+                    slot.fade_start = elapsed;
                 const float ct = (elapsed - slot.fade_start) / std::max(0.06f, char_fade_dur);
-                if (ct < 1.f)
+                if (ct >= 1.f)
+                    slot.fade_start = -1.f;
+                else
                     alpha = static_cast<std::uint8_t>(std::max(0.f, ct) * 255.f);
             }
-            if (slot.move_start >= 0.f) {
+            if (slot.move_start != -1.f) {
+                if (slot.move_start < 0.f)
+                    slot.move_start = elapsed;
                 const float mt = (elapsed - slot.move_start) / std::max(0.05f, slot.move_dur);
                 if (mt >= 1.0f) {
                     slot.x = slot.move_to_x;
@@ -734,6 +748,8 @@ void VnEngine::render(float elapsed, bool paused) {
     }
 
     if (flash_active_) {
+        if (flash_start_ < 0.f)
+            flash_start_ = elapsed;
         const float ft = (elapsed - flash_start_) / std::max(0.05f, flash_dur_);
         if (ft >= 1.0f)
             flash_active_ = false;
