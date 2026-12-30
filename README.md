@@ -19,6 +19,8 @@ Bring your legal PC copy of **Full Metal Daemon Muramasa** (Nitroplus `NPK3`) to
 >
 > *Full Metal Daemon Muramasa* is an adult visual novel (**18+ / NSFW**) containing sexually explicit scenes, **graphic violence, war themes, and dark psychological content**.
 >
+**Supported PC version:** *Full Metal Daemon Muramasa* — PC JAST USA / GOG Windows edition (Nitroplus `NPK3`).
+
 > This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy (JAST USA) to build and run it.
 
 ---
