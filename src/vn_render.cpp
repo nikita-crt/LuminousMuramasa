@@ -959,17 +959,19 @@ void VnEngine::render(float elapsed, bool paused) {
         }
     }
 
-    if (ui_hidden_ || trans_active_)
+    if (ui_hidden_)
         return;
 
-    // Typewriter reveal (optionally synced to live voice line duration) & Auto Mode progression
+    const bool in_transition = (bg_fade_active_ || trans_active_ || (veil_animating_ && veil_cur_a_ > 90.f));
+
+    // Typewriter reveal (paused while transitions hide the textbox!) & Auto Mode progression
     std::size_t vis_chars = line_.size();
     float cps = text_speed_cps(textbox_prefs_.text_speed);
     if (textbox_prefs_.voice_sync && last_voice_dur_sec_ > 0.25f && !line_.empty() && cps > 0.f &&
         !skip_mode_) {
         cps = std::max(14.f, static_cast<float>(line_.size()) / (last_voice_dur_sec_ * 0.90f));
     }
-    if (!paused && waiting_ && !line_fully_shown_ && cps > 0.f) {
+    if (!paused && !in_transition && waiting_ && !line_fully_shown_ && cps > 0.f) {
         if (line_start_elapsed_ < 0.f)
             line_start_elapsed_ = elapsed;
         const float dt = std::max(0.f, elapsed - line_start_elapsed_);
@@ -980,7 +982,7 @@ void VnEngine::render(float elapsed, bool paused) {
         } else {
             vis_chars = calc;
         }
-    } else if (!paused && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
+    } else if (!paused && !in_transition && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
         line_done_elapsed_ = elapsed;
     }
 
@@ -988,7 +990,7 @@ void VnEngine::render(float elapsed, bool paused) {
     // and waits for active voice lines to finish before starting the reading pause!
     const float raw_auto = auto_mode_delay_sec(textbox_prefs_.auto_speed);
     const float auto_delay = auto_mode_ ? (raw_auto > 0.f ? raw_auto : 2.6f) : raw_auto;
-    if (!paused && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
+    if (!paused && !in_transition && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
         !backlog_open_) {
         if (textbox_prefs_.auto_wait_voice && is_voice_playing()) {
             // Keep resetting the post-voice pause clock until the voice line finishes speaking.
@@ -998,7 +1000,7 @@ void VnEngine::render(float elapsed, bool paused) {
             run_until_pause();
             // Prevent 1-frame flash of the new line using the previous line's vis_chars.
             vis_chars = line_fully_shown_ ? line_.size() : 0u;
-            if (++lines_since_autosave_ >= 10) {
+            if (++lines_since_autosave_ >= 25) {
                 lines_since_autosave_ = 0;
                 save_progress();
             }
@@ -1008,9 +1010,11 @@ void VnEngine::render(float elapsed, bool paused) {
     const UiTheme &theme = (active_theme_ != nullptr)
                                ? *active_theme_
                                : get_theme(light_theme_ ? ThemeId::SoraSky8Bit : ThemeId::NightRabbit);
-    draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
-                        waiting_ && line_fully_shown_, ended_, vis_chars);
-    render_quick_bar(theme);
+    if (!in_transition) {
+        draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
+                            waiting_ && line_fully_shown_, ended_, vis_chars);
+        render_quick_bar(theme);
+    }
 
     // Top-right translucent status pill (scenario + Auto/Skip + Log)
     SoftText &st = soft_text();
